@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to `qalainau/filament-warp-splitview` are documented here.
+
+## [1.0.0] - 2026-11-15
+
+### Added
+
+- `HasSplitView` for resource List pages: the table on one side, the selected record on the other. The pane shows the resource's real View, Edit, Create and custom record pages, so header actions, relation managers, form hooks and sub-navigation keep working. One line on the List page; nothing to rewrite.
+- `pages()` and `defaultPage()` (a page key or a closure that receives the record), `createInPane()`, `selectFirst()`.
+- The URL keeps the open record and page (`?record=…&pane=…`); reloading or sharing the link opens the same record. `queryStringKeys()` renames the keys.
+- Redirects of pages in the pane (after saving, deleting or creating) stay in the pane; the list refreshes when a record is saved or deleted. Rows stay real links, so Ctrl/Cmd-click opens the record in a new tab.
+- Keyboard: ↓/↑ (or `j`/`k`) for the next and previous record, turning the table page at the edges, Enter to move into the pane, Esc to go back to the list. The shortcuts stay quiet while typing and while a modal or dropdown is open (`keyboardShortcuts()` to turn them off).
+- A divider that can be dragged, moved with the arrow keys, reset with a double-click, and whose width is remembered in the browser (`listWidth()`, `resizable()`, `persistWidth()`). The list starts at `24rem` side by side and `40%` on top of each other, and is fitted into its min, max and the room the pane keeps (`min(16rem, 35%)` of the split view) on load and on resize.
+- Horizontal or vertical layout (`orientation()`, `vertical()`), a one-column layout with a "Back to list" button on narrow screens (`stackBelow()`), `height()`, and forms in the pane that follow the width of the pane.
+- A confirmation before leaving a record with unsaved changes (`unsavedChangesAlert()`), independent of the panel's `unsavedChangesAlerts()`.
+- `listColumns()` and `listTable()` for a narrower table while split; `applySplitViewToTable()` and `SplitViewShell` for List pages that override `table()` or `content()`.
+- `toggleable()` with `SplitViewToggleAction`: people can switch the split off and on (kept in the session).
+- `component()`: show your own Livewire component for the record instead of a page. `emptyState()` for the empty pane.
+- The `warp-split-view-changed` browser event (`PaneContext::EVENT_CHANGED`) refreshes the list from any component in the pane; saving or deleting through a model sends it automatically.
+- The pane scrolls back to the top when it shows another record or page; the selected row looks the same in tables, stacked layouts and card grids; the toolbar buttons show Filament tooltips.
+- Thin scrollbars in the list, the pane and the tables inside them, in a gray that follows light and dark mode. `--warp-splitview-scrollbar-thumb`, `--warp-splitview-scrollbar-track` and `--warp-splitview-scrollbar-width` change them.
+- Records are looked up through the resource's query (tenants and global scopes), and pages and records are checked against `canAccess()` and the resource's permissions; a missing record, another tenant's record and a record you may not see show the same message. Filament multi-tenancy supported, including creating in the pane.
+- `Splitter` and `SplitterPane`: schema components that cut any page into panes with draggable dividers, nested as deep as you like (two on the left, one on the right, two rows below…). `size()`, `minSize()`, `maxSize()`, `scrollable()`, `label()` and `contained()` per pane; `vertical()`, `height()`, `resizable()`, `persist()`, `stackBelow()` and a default `contained()` per splitter. Dividers move with the mouse, touch and the arrow keys and reset with a double-click; each one changes only the two panes next to it. Works on any Filament page and inside the pane of a split view.
+- Panel-wide defaults with `FilamentWarpSplitViewPlugin::make()->configureUsing()`.
+- Ten languages: English, Japanese, German, French, Spanish, Italian, Brazilian Portuguese, Korean, simplified and traditional Chinese. Light and dark mode. SPA mode.
+- Laravel Boost guidelines and a `warp-splitview-development` skill.
