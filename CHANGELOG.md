@@ -2,6 +2,12 @@
 
 All notable changes to `qalainau/filament-warp-splitview` are documented here.
 
+## [1.0.1] - 2026-11-16
+
+### Fixed
+
+- **Warp Table**: on a list drawn by Warp Table (`->warp()`), a click on a row now opens it in the pane instead of going to the record page; ↑↓ and j/k step through the rows, the open row is highlighted with the same colour as in other tables, and Esc in the pane goes back to that row. Needs Warp Table 1.4.0 or later; with older versions the list works as before.
+
 ## [1.0.0] - 2026-11-15
 
 ### Added

@@ -669,3 +669,7 @@ Questions and bug reports: [warpui.com/support](https://warpui.com/support?plugi
 ## License
 
 Warp Split View is commercial software. See [LICENSE.md](LICENSE.md).
+
+## Warp Table
+
+Warp Split View also works with Warp Table’s canvas table (`->warp()`). Row clicks, highlighting, ↑/↓ and j/k navigation, page changes and returning focus from the pane use Warp Table’s optional JavaScript API. Native Filament tables continue to work as before.
