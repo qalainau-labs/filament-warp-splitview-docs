@@ -248,7 +248,7 @@ $split->keyboardShortcuts(false);
 | --- | --- | --- |
 | List | ↓ or `j` | Next record |
 | List | ↑ or `k` | Previous record |
-| List, on the selected row | Enter | Move into the pane (first field, or first link or button) |
+| List, on the selected row | Enter | Move into the pane (first field, or first link or button; on a page with neither, such as a view page, the pane itself, so ↑/↓ scroll it) |
 | Pane | Esc | Go back to the selected row of the list |
 | Divider | ← → (↑ ↓ when vertical), Home, End | Resize |
 
@@ -672,4 +672,4 @@ Warp Split View is commercial software. See [LICENSE.md](LICENSE.md).
 
 ## Warp Table
 
-Warp Split View also works with Warp Table’s canvas table (`->warp()`). Row clicks, highlighting, ↑/↓ and j/k navigation, page changes and returning focus from the pane use Warp Table’s optional JavaScript API. Native Filament tables continue to work as before.
+Warp Split View also works with Warp Table’s canvas table (`->warp()`). Row clicks, highlighting, ↑/↓ and j/k navigation, Enter on the open row to move into the pane, page changes and returning focus from the pane use Warp Table’s optional JavaScript API. Native Filament tables continue to work as before.

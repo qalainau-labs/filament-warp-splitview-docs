@@ -2,6 +2,13 @@
 
 All notable changes to `qalainau/filament-warp-splitview` are documented here.
 
+## [1.0.2] - 2026-11-17
+
+### Fixed
+
+- **Enter on the open row** did nothing on a Warp Table canvas list (`->warp()`), so the keyboard could not move into the pane. It now moves into the pane, after a click on the row as well as after ↑/↓ or j/k.
+- **Enter on the open row** did nothing when the page in the pane had no field, link or button in its body, such as a view page. Focus now moves to the pane itself, so ↑/↓ scroll it and Esc returns to the list. Clicking the text in the pane also moves focus into it, so Esc works after that too.
+
 ## [1.0.1] - 2026-11-16
 
 ### Fixed
