@@ -2,6 +2,12 @@
 
 All notable changes to `qalainau/filament-warp-splitview` are documented here.
 
+## [1.0.3] - 2026-11-20
+
+### Fixed
+
+- **Console error `warpSplitView is not defined`**: on pages where Livewire re-renders the component inside another Alpine component, the browser console could show `warpSplitView is not defined` (or `warpSplitter is not defined`) before the component's script had arrived. Empty components are now registered up front, and the real ones replace them as soon as they load. No visible change.
+
 ## [1.0.2] - 2026-11-17
 
 ### Fixed
