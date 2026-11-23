@@ -2,6 +2,15 @@
 
 All notable changes to `qalainau/filament-warp-splitview` are documented here.
 
+## [Unreleased]
+
+## [1.0.4] - 2026-11-23
+
+### Fixed
+
+- **Console error after leaving a split view in a SPA panel**: in a panel with `->spa()`, going to another page right after the list had changed could log `TypeError: Cannot read properties of undefined (reading 'querySelector')` from `warp-split-view-shell.js`. Work the split view had queued for the next frame, and answers from the server that arrive after you have left, are now ignored once you leave the page. No visible change.
+- **`ResizeObserver loop completed with undelivered notifications`**: when a Splitter (or the split view) crossed its `stackBelow()` width, such as when the window was resized or the sidebar was collapsed, the browser reported this error (error trackers such as Sentry record it). The layout now changes in the next frame instead of inside the resize notification. The layout itself is the same as before.
+
 ## [1.0.3] - 2026-11-20
 
 ### Fixed
