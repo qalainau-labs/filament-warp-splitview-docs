@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-splitview` are documented here.
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-11-27
+
+### Fixed
+
+- **Arrow keys stopped working after saving in the pane**: after saving an edit page in the pane, ↓ / ↑ and Esc did nothing until you clicked a row of the list, because the save button is disabled while saving and the browser moved the focus to the page itself. While a record is open, the split view now also takes these keys when the focus is on the page itself: ↓ / ↑ open the next or previous record, Esc goes back to the selected row.
+
 ## [1.0.4] - 2026-11-23
 
 ### Fixed

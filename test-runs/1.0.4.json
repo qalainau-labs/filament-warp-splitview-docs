@@ -1,5 +1,13 @@
 {
     "version": "1.0.4",
+    "scope": "full",
+    "since": null,
+    "browser": {
+        "scope": "all",
+        "scripts": 12,
+        "total": 12,
+        "since": null
+    },
     "tested_on": "2026-11-23",
     "combinations": 42,
     "passed": 42,

@@ -251,6 +251,7 @@ $split->keyboardShortcuts(false);
 | List, on the selected row | Enter | Move into the pane (first field, or first link or button; on a page with neither, such as a view page, the pane itself, so ↑/↓ scroll it) |
 | Pane | Esc | Go back to the selected row of the list |
 | Divider | ← → (↑ ↓ when vertical), Home, End | Resize |
+| Nowhere (the focus is on the page itself, such as right after saving in the pane) | ↓ / ↑, Esc | Next / previous record, back to the selected row |
 
 At the last row of a table page, ↓ goes on to the next page of the table; at the first row, ↑ goes to the previous page (see [cursor pagination](#limitations-and-good-to-know)).
 
