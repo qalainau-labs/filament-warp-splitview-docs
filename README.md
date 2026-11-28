@@ -232,8 +232,40 @@ $split
     ->listTable(fn (Table $table): Table => $table->recordActions([]));
 ```
 
-- `listColumns(?array $columns)` — the names of the columns to keep; the other columns are hidden **while the split is on**. The full page and the table when [the split is switched off](#turning-the-split-on-and-off) are not touched. **Default:** `null` (all columns).
+- `listColumns(?array $columns)` — the names of the columns the split list starts with; the other columns are hidden **while the split is on**. The full page and the table when [the split is switched off](#turning-the-split-on-and-off) are not touched. **Default:** `null` (all columns).
 - `listTable(?Closure $callback)` — change the table in any way, only while split. The closure receives `Table $table` and may return a table. Use it to drop row actions, change the layout (for example a `Stack` of columns for a compact card), or remove a column group. It runs before `listColumns()`.
+
+#### Letting people bring a hidden column back
+
+What fits in a narrow list differs from person to person: one wants the amount, another the due date. Mark such columns as `toggleable()`, as you would for any Filament table, and people can switch them on from the table's column menu (the columns button above the list) while split.
+
+```php
+// The table of the resource
+TextColumn::make('number'),                 // always shown
+TextColumn::make('customer.name'),          // always shown
+TextColumn::make('total')->toggleable(),    // can be switched on and off
+TextColumn::make('due_on')->toggleable(),   // can be switched on and off
+TextColumn::make('internal_code'),          // not toggleable
+
+// The List page
+$split->listColumns(['number', 'customer.name']);
+```
+
+While split, this list starts with *number* and *customer*. The column menu offers *total* and *due on*; *internal code* is not offered and stays hidden, as before.
+
+| A column that is… | While split |
+| --- | --- |
+| in `listColumns()` | Shown. If it is `toggleable()`, people can hide it from the column menu. |
+| not in `listColumns()`, `toggleable()` | Hidden at first. People can show it from the column menu. |
+| not in `listColumns()`, not `toggleable()` | Hidden, and not in the column menu. |
+
+- **The split list and the full-width list are remembered apart.** A column someone switches on or off while split does not change the list with the split [switched off](#turning-the-split-on-and-off), and the other way round. Both are kept the way Filament keeps the column menu: in the session, unless the table has `->persistColumnsInSession(false)`. A split view without `listColumns()` shows the same columns as the full-width list, so there the two share one memory, as before.
+- **Reset** in the column menu brings the split list back to the `listColumns()` columns.
+- A table without `toggleable()` columns behaves as before: there is nothing to choose, and no column menu appears because of the split view.
+- A `toggleable()` column that is in `listColumns()` keeps the default you gave it: `toggleable(isToggledHiddenByDefault: true)` still starts hidden.
+- Searching while split also looks in the hidden `toggleable()` columns that are `searchable()`. Filament does the same for any column switched off in the column menu. Columns that are not `toggleable()` are not searched while they are hidden, as before.
+- The column menu opens inside the list. When the list is low (a small window, or the list on top), a long menu runs past its lower edge and people have to scroll the list to reach “Apply columns”. Keep the menu short while split with Filament's `columnManagerMaxHeight()`: `->listTable(fn (Table $table): Table => $table->columnManagerMaxHeight('16rem'))`. The menu then scrolls by itself.
+- The first time someone opens the split list after you update to 1.1.0, it starts with the `listColumns()` columns, whatever they had chosen in the full-width list.
 
 If your List page overrides `table()`, see [List pages that override `table()` or `content()`](#list-pages-that-override-table-or-content).
 

@@ -4,6 +4,18 @@ All notable changes to `qalainau/filament-warp-splitview` are documented here.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-28
+
+### Added
+
+- **People can bring a hidden column back while split.** With `->listColumns()`, the columns that are not in the list were hidden while split and nobody could show them. Now the ones your table marks as `toggleable()` are offered in the table's column menu: they start hidden, and each person can switch them on. Columns that are not `toggleable()` stay hidden and out of the menu, as before. Nothing to change in your code.
+- **The split list remembers its columns apart from the full-width list.** A column switched on or off while split does not change the list with the split switched off, and the other way round. Both are kept in the session, as Filament does for the column menu. This applies to split views with `->listColumns()`; without it both lists show the same columns and share one memory, as before.
+
+### Changed
+
+- While split, a column that is `toggleable()` and in `listColumns()` now starts with the default of your table, not with what the person had chosen in the full-width list (the two lists are remembered apart). The full-width list is not changed.
+- While split, searching also looks in hidden `toggleable()` columns that are `searchable()`, as Filament does for columns switched off in the column menu. Tables without `toggleable()` columns behave exactly as before.
+
 ## [1.0.6] - 2026-11-28
 
 ### Fixed
