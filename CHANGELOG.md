@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-splitview` are documented here.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-11-28
+
+### Fixed
+
+- **The column and filter menus fit in a low split list.** When the list is low (a small window, or the list on top), these menus ran past the lower edge of the list, and people had to scroll the list to reach “Apply columns” or “Apply filters”. While split, a menu that does not fit now stops at the visible edge of the list and scrolls by itself. A menu that fits is not changed, and a height you give with `columnManagerMaxHeight()` or `filtersFormMaxHeight()` still wins.
+
 ## [1.1.0] - 2026-11-28
 
 ### Added

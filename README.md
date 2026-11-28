@@ -264,7 +264,7 @@ While split, this list starts with *number* and *customer*. The column menu offe
 - A table without `toggleable()` columns behaves as before: there is nothing to choose, and no column menu appears because of the split view.
 - A `toggleable()` column that is in `listColumns()` keeps the default you gave it: `toggleable(isToggledHiddenByDefault: true)` still starts hidden.
 - Searching while split also looks in the hidden `toggleable()` columns that are `searchable()`. Filament does the same for any column switched off in the column menu. Columns that are not `toggleable()` are not searched while they are hidden, as before.
-- The column menu opens inside the list. When the list is low (a small window, or the list on top), a long menu runs past its lower edge and people have to scroll the list to reach “Apply columns”. Keep the menu short while split with Filament's `columnManagerMaxHeight()`: `->listTable(fn (Table $table): Table => $table->columnManagerMaxHeight('16rem'))`. The menu then scrolls by itself.
+- The column menu opens inside the list. When the list is low (a small window, or the list on top) and the menu is long, the menu stops at the visible edge of the list and scrolls, so “Apply columns” stays in reach (1.1.1 and later; the filter menu does the same). To give it a height of your own while split, use Filament's `columnManagerMaxHeight()`: `->listTable(fn (Table $table): Table => $table->columnManagerMaxHeight('16rem'))`.
 - The first time someone opens the split list after you update to 1.1.0, it starts with the `listColumns()` columns, whatever they had chosen in the full-width list.
 
 If your List page overrides `table()`, see [List pages that override `table()` or `content()`](#list-pages-that-override-table-or-content).
