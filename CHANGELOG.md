@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-splitview` are documented here.
 
 ## [Unreleased]
 
+## [1.0.6] - 2026-11-28
+
+### Fixed
+
+- **Errors in the browser console on a busy server.** When Livewire dropped or cancelled the answer to opening, creating or closing in the pane, or to turning the table page with the keyboard (it does this under load, when you move away, or when a key is pressed quickly), the browser console showed an error. Opening, creating and closing are now asked once more, the pane never stays in its loading state, and turning the page is never sent twice (it would skip a page).
+
 ## [1.0.5] - 2026-11-27
 
 ### Fixed
