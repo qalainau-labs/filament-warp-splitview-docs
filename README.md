@@ -660,6 +660,25 @@ Keep your policies right: the pane is exactly as strict as your resource.
 - **SPA mode** (`->spa()`): works. The split view handles the `wire:navigate` links of the list and the pane itself, so a row does not leave the screen.
 - **Accessibility:** the list, the pane and the divider have labels; the divider is a focusable `separator` that can be moved with the keyboard.
 
+## Content Security Policy (CSP nonce)
+
+If your app sends a Content Security Policy without `'unsafe-inline'` in `script-src` and gives each response a nonce with Laravel's `Vite::useCspNonce()` (in a middleware, before the page is rendered), the plugin's inline scripts carry that nonce, so nothing is blocked. This is the small script that registers the plugin's Alpine components early on every panel page. Livewire and Filament add the same nonce to their own scripts. Without a nonce, the plugin outputs exactly the same HTML as before.
+
+```php
+use Illuminate\Support\Facades\Vite;
+
+// In a middleware, before $next($request):
+Vite::useCspNonce();
+
+$response = $next($request);
+$response->headers->set(
+    'Content-Security-Policy',
+    "script-src 'self' 'nonce-".Vite::cspNonce()."' 'unsafe-eval'",
+);
+```
+
+Keep `'unsafe-eval'`: the Alpine.js bundled with Livewire evaluates `x-data` and `x-on` expressions with `new Function`.
+
 ## Testing
 
 The pages in the pane are the same classes as the full pages, so you test them as you always do. To test the pane itself, use `SplitViewPane`:
