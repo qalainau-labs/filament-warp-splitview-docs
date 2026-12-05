@@ -16,6 +16,8 @@ Click a customer, edit it, save, and move to the next one with the arrow keys; d
   - [Which pages open on the right](#which-pages-open-on-the-right)
   - [Creating a record in the pane](#creating-a-record-in-the-pane)
   - [Selecting the first row](#selecting-the-first-row)
+  - [Reopening the last record](#reopening-the-last-record)
+  - [Hiding the list for a while](#hiding-the-list-for-a-while)
   - [Side by side or on top of each other](#side-by-side-or-on-top-of-each-other)
   - [Width of the list and the divider](#width-of-the-list-and-the-divider)
   - [A narrower table while split](#a-narrower-table-while-split)
@@ -28,6 +30,7 @@ Click a customer, edit it, save, and move to the next one with the arrow keys; d
   - [The empty pane](#the-empty-pane)
   - [Keys in the URL](#keys-in-the-url)
   - [Defaults for the whole panel](#defaults-for-the-whole-panel)
+- [Splitting a relation manager](#splitting-a-relation-manager)
 - [Splitter: panes of anything](#splitter-panes-of-anything)
   - [Nested panes](#nested-panes)
   - [`Splitter` methods](#splitter-methods)
@@ -194,6 +197,28 @@ $split->selectFirst();
 
 Opens the first row when the page loads and nothing is selected. **Default:** `false`. On a narrow screen that shows one column at a time, no row is selected automatically, so the person sees the list first.
 
+### Reopening the last record
+
+```php
+$split->rememberRecord();
+$split->rememberRecord(false); // default
+```
+
+Reopens the last record when someone returns to this list or reopens the browser. `rememberRecord(bool $condition = true)` is opt-in; **default:** `false`. It stores the record key and page in this browser's localStorage, separately for each list page, panel, tenant and signed-in person. The server checks access again; a record that can no longer be opened is silently cleared and the pane closes. Closing the pane also clears the remembered record; opening a create form leaves it unchanged.
+
+A `?record=` in the URL takes priority. Nothing reopens on a narrow screen showing one column at a time. The remembered record is tried before `selectFirst()`; when there is no usable saved value (including blocked localStorage), `selectFirst()` works as usual.
+
+### Hiding the list for a while
+
+```php
+$split->maximizable();
+$split->maximizable(false); // default
+```
+
+Gives a long form more room by hiding the list within the split area. `maximizable(bool $condition = true)` is opt-in; **default:** `false`. The toolbar offers **Hide the list** and **Show the list**. The page stays in place and unsaved values, the selected row, table order and scroll positions remain. The separate **Open in full page** button still takes you to another page.
+
+With keyboard shortcuts enabled, press `f` in the list or pane to toggle (outside input fields, with no modifier keys). Esc in the pane shows the list again and returns focus to the selected row. Closing the pane also shows the list again; saving or selecting another record leaves it hidden. On narrow screens the buttons are hidden and the usual one-column layout applies. This setting is never remembered across page loads.
+
 ### Side by side or on top of each other
 
 ```php
@@ -281,7 +306,8 @@ $split->keyboardShortcuts(false);
 | List | ↓ or `j` | Next record |
 | List | ↑ or `k` | Previous record |
 | List, on the selected row | Enter | Move into the pane (first field, or first link or button; on a page with neither, such as a view page, the pane itself, so ↑/↓ scroll it) |
-| Pane | Esc | Go back to the selected row of the list |
+| Pane | Esc | Show the list again if hidden, then go back to its selected row |
+| List or pane (also when focus falls back to the page itself) | `f` | Hide or show the list, with `maximizable()` enabled and a record or create form open |
 | Divider | ← → (↑ ↓ when vertical), Home, End | Resize |
 | Nowhere (the focus is on the page itself, such as right after saving in the pane) | ↓ / ↑, Esc | Next / previous record, back to the selected row |
 
@@ -293,7 +319,7 @@ The shortcuts do nothing:
 - while a modal, a dropdown or a select list is open (Esc closes those, as usual);
 - with Ctrl, Cmd or Alt held.
 
-The toolbar above the pane has the same moves as buttons: previous record, next record, open in full page, close.
+The toolbar above the pane has the same moves as buttons: previous record, next record, hide/show the list (with `maximizable()`), open in full page, close.
 
 ### Unsaved changes
 
@@ -443,6 +469,54 @@ $panel->plugin(
 
 `configureUsing()` can be called more than once; the closures run in order for every split view of the panel, and the `splitView()` method of each List page runs **after** them, so a page can always override the panel.
 
+## Splitting a relation manager
+
+Use `HasRelationSplitView` to keep a parent's related table on the left and open each selected child in your own Livewire component on the right. This is useful for order lines, contacts and activity records.
+
+```php
+use Filament\Resources\RelationManagers\RelationManager;
+use Qalainau\FilamentWarpSplitView\Concerns\HasRelationSplitView;
+use Qalainau\FilamentWarpSplitView\RelationSplitView;
+
+class OrdersRelationManager extends RelationManager
+{
+    use HasRelationSplitView;
+
+    protected static string $relationship = 'orders';
+
+    public static function relationSplitView(RelationSplitView $split): RelationSplitView
+    {
+        return $split->component(OrderPanel::class)->listWidth('22rem');
+    }
+
+    // Define table() as usual; split settings are applied automatically.
+}
+```
+
+The component receives `record` (the selected child model) and `ownerRecord` (the parent model), when it declares matching public properties or mount arguments. For example:
+
+```php
+class OrderPanel extends \Livewire\Component
+{
+    public Order $record;
+    public Customer $ownerRecord;
+
+    // render(), save(), ...
+}
+```
+
+`component()` is required. Without it the relation manager keeps its ordinary table and HTML. Passing a class that is not a Livewire component throws `InvalidArgumentException`.
+
+Available settings have the same defaults and meaning as for `SplitView`: `component()`, `orientation()` / `vertical()`, `listWidth()`, `resizable()`, `persistWidth()`, `listColumns()`, `listTable()`, `keyboardShortcuts()`, `unsavedChangesAlert()`, `selectFirst()`, `stackBelow()`, `height()`, `emptyState()`, `maximizable()` and `rememberRecord()`. One default differs: `stackBelow()` is `'40rem'` (not `'48rem'`), because a relation manager sits inside a record page, often next to its sub-navigation, and would otherwise show one column at a time on a 1280px screen. The automatic height runs from the top of the table to the bottom of the screen (at least 20rem); a relation manager far down the page often reads better with a fixed `height('32rem')`. Widths and remembered records are stored separately for each relation manager and parent.
+
+The record URL key defaults to `<relationship>-record`, for example `?orders-record=12`. Change it with `->queryStringKey('selected-order')`. Each relation manager has its own key; no `pane` key is read or written. Give managers with the same relationship different custom keys when showing them together.
+
+On mount and every subsequent request the pane checks that the manager belongs to the page's resource (including grouped/configured managers), resolves the parent through that resource's tenant-scoped query, and checks page access, parent view or edit access, and the manager's `canViewForRecord()`. Children are looked up again through that parent's relationship, using the child's qualified primary key. HasMany, MorphMany and BelongsToMany are supported. Child view authorization follows Filament's relation manager rules: the related resource when configured, otherwise the model policy, including the manager's authorization flags. Missing, deleted, unrelated and unauthorized children all show the same unavailable message. Custom components must also authorize their own subsequent actions, as with `SplitView::component()`.
+
+A relation manager inside a page already opened in a split view pane keeps its normal table, preventing nested split shells.
+
+**Limitations:** only custom components open in relation panes. Related resource View/Edit pages and creation in the pane are unavailable; there is no full-page toolbar link. `pages()`, `defaultPage()`, `createInPane()` and `toggleable()` are not part of `RelationSplitView`. Panel `configureUsing()` defaults apply to `SplitView` only, because their closures are typed for that class. Configure relation defaults in your own relation manager base class.
+
 ## Splitter: panes of anything
 
 `HasSplitView` is made for one thing: a resource table and the selected record. **`Splitter`** is the general part behind it: a schema component that cuts an area into panes with dividers people can drag. The panes hold any schema components — form fields, infolists, sections, table widgets, Livewire components — and a `Splitter` can sit inside a pane of another `Splitter`, so you can build dashboards like *left column split in two, a wide pane on the right, two full-width rows below*.
@@ -521,6 +595,8 @@ Each divider changes only the two panes next to it. A `Splitter` that shares its
 | `->size(?string $size)` | `null` | The starting width (side by side) or height (one above the other). Panes **without** a size share what is left. When **every** pane has a size, the last one is treated as having none, so that something takes up the change when the window is resized. |
 | `->minSize(?string $size)` | `'4rem'` | How small the pane can be dragged. `%` is a part of the whole `Splitter`. |
 | `->maxSize(?string $size)` | `null` | How large the pane can be dragged. |
+| `->collapsible(bool\|Closure $condition = true, ?string $collapsedSize = null)` | `false`, `'2.5rem'` | Offer a button to fold the pane into a fixed rail. |
+| `->collapsed(bool\|Closure $condition = true)` | `false` | Start folded; only applies together with `collapsible()`. |
 | `->scrollable(bool $condition = true)` | `true` | Each pane scrolls on its own, with the thin scrollbar of the plugin. `false` cuts off what does not fit. |
 | `->label(?string $label)` | `null` | The name screen readers say for the pane (`aria-label`); the pane becomes a `<section>`. |
 | `->contained(bool $condition = true)` | the `Splitter`'s, `true` | `true` draws the pane as a card (background, rounded corners, shadow, padding). `false` takes the card away — use it when the pane holds a `Section`, a table or a widget that draws its own card, so there are no two frames. Scrolling and sizes stay the same; a 2px gap is kept so the inner card's shadow is not cut. A pane that only holds a nested `Splitter` never draws a card. |
@@ -531,11 +607,31 @@ Every length goes into a `style` attribute, so only plain CSS lengths are accept
 
 ### Dragging, keys and double-click
 
+- A collapsible pane has an overlaid button. **Enter** on a divider toggles its preceding collapsible pane, or the following one if the preceding pane is not collapsible. Double-click also resets folded states to the `collapsed()` defaults.
+
 - **Drag** a divider with the mouse, a pen or a finger. Only the two panes next to it change, and both stay between their `minSize()` and `maxSize()`. While dragging, the panes do not react to the pointer (tables and iframes do not steal it), and no text is selected.
 - **Keys:** click or tab to a divider, then ← → (↑ ↓ when the panes are one above the other) move it 16px, with Shift 64px. Home and End move it as far as it goes. In right-to-left languages, ← and → follow the screen.
 - **Double-click** a divider to put **all panes of that `Splitter`** back to their starting sizes. With `persist()`, the remembered sizes are forgotten too. Nested `Splitter`s keep theirs.
 - Every divider is a focusable `separator` with `aria-orientation`, `aria-valuenow` (the size of the pane before it, in percent) and a label.
 - When the window or the surrounding pane changes size, the panes are fitted again into their min and max.
+
+### Collapsing a pane
+
+Use a folding pane to make room for the work beside it:
+
+```php
+Splitter::make([
+    SplitterPane::make([/* navigation */])->label('Navigation')
+        ->size('20rem')->collapsible(collapsedSize: '3rem')->collapsed(),
+    SplitterPane::make([/* workspace */]),
+])->persist('workspace');
+```
+
+`collapsible()` is opt-in and accepts a boolean or closure. Its optional `collapsedSize` is a validated CSS length (default `2.5rem`); choose **at least 2.5rem** so the button fits. `collapsed()` accepts a boolean or closure and sets the initial state. Folding fixes the pane at that size, hides its content from focus and screen readers, and gives the space to the next pane (or the previous one for the last pane). Expanding restores its previous size within the panes' limits. Buttons work with `resizable(false)` too. A folded pane with a `label()` shows that name in its rail (written top to bottom when the panes are side by side), so people can see what is folded.
+
+With `persist()`, folded states and previous expanded sizes are remembered alongside the sizes; old saved sizes still work. On narrow screens the buttons disappear and all contents are visible. Returning to a wide screen restores the folded state.
+
+Each toggle emits a bubbling `warp-splitter-pane-toggled` event from the pane element, with `detail: { pane: 0, collapsed: true }`. `pane` is its zero-based original index, including hidden panes.
 
 ### Height of a Splitter
 
@@ -638,8 +734,7 @@ Keep your policies right: the pane is exactly as strict as your resource.
 
 ## Limitations and good to know
 
-- **The split view (`HasSplitView`) is for resource List pages only.** Version 1 does not split inside a relation manager or on a page that is not a resource list. A resource without a View or Edit page (modals only) can use [`component()`](#your-own-livewire-component-instead-of-a-page). For other pages, [`Splitter`](#splitter-panes-of-anything) splits any content.
-- **`Splitter` panes cannot be collapsed or hidden by people.** There is no button that folds a pane away; a pane can only be dragged down to its `minSize()`. Show or hide panes on the server with `visible()` / `hidden()`.
+- **Resource List pages use `HasSplitView`; relation managers use [`HasRelationSplitView`](#splitting-a-relation-manager) with `component()` only.** Relation panes do not open resource View/Edit or Create pages. A resource without a View or Edit page (modals only) can use [`component()`](#your-own-livewire-component-instead-of-a-page). For other pages, [`Splitter`](#splitter-panes-of-anything) splits any content.
 - **`Splitter`: `visibleJs()` / `hiddenJs()` on a pane are not supported.** Use `visible()` / `hidden()` (decided on the server).
 - **`Splitter`: when all panes have a size and the window becomes wider**, the last pane takes the extra room. If the last pane has a `maxSize()` that stops it, the extra room stays empty.
 - **`Splitter`: a pane with `scrollable(false)`** cuts off what does not fit.
@@ -713,6 +808,20 @@ The methods of the pane: `select($key, $page = null)`, `show($page)`, `create()`
 
 Before each release, the full test suite runs on PHP 8.3, 8.4 and 8.5 × Laravel 12 and 13 × SQLite, MySQL, MariaDB and PostgreSQL, with each database at its newest and its oldest supported version. A version is released only when every combination passes.
 [See the results for each release](https://github.com/qalainau-labs/filament-warp-splitview-docs/tree/main/test-runs).
+
+## Troubleshooting
+
+### `php artisan warp:doctor`
+
+If something does not work after installing or updating, run:
+
+```bash
+php artisan warp:doctor
+```
+
+It checks every Warp plugin in your app at once and changes nothing: the installed versions and whether Filament and Livewire meet each plugin's minimum, whether `php artisan filament:assets` was run after the last update, whether all Warp migrations have run, saved rows that a tenant panel cannot see, and the queue (the `sync` driver, failed Warp jobs). It exits with code 1 when it finds an error, so you can also run it after a deploy. Add `--json` for a machine-readable report. `php artisan about` also shows a short "Warp" section (versions and assets).
+
+When you contact support, please paste the output.
 
 ## Support
 

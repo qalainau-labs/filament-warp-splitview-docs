@@ -4,6 +4,17 @@ All notable changes to `qalainau/filament-warp-splitview` are documented here.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-05
+
+### Added
+
+- `HasRelationSplitView` and `RelationSplitView` split a relation manager table with a custom Livewire component, parent-scoped child lookup, per-request authorization and separate URL keys.
+- `SplitterPane::collapsible()` offers folding panes with fixed rails, accessible buttons and Enter controls, persisted states, and optional `collapsed()` defaults.
+- `rememberRecord()` reopens the last record when returning to the list, separately for each browser, panel, tenant and person. URL selections take priority; unavailable records close silently.
+- `maximizable()` lets people hide the list temporarily for a wider form without leaving the page or losing unsaved changes, using toolbar buttons or `f`. Esc or closing the pane brings the list back.
+- `php artisan warp:doctor` checks the installed Warp plugins in one go without changing anything: versions, the Filament and Livewire minimums, assets that were not published with `php artisan filament:assets`, migrations that have not run, saved rows without a tenant, and the queue. `php artisan about` shows a short "Warp" section. With several Warp plugins installed there is still one command and one section.
+- Focus rings and selected states stay visible with Windows high contrast (forced colors) and the increase contrast setting: they are drawn with lines instead of colors and shadows only. Nothing changes for other users.
+
 ## [1.2.0] - 2026-12-01
 
 ### Added
