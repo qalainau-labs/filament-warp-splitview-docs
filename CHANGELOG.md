@@ -4,6 +4,13 @@ All notable changes to `qalainau/filament-warp-splitview` are documented here.
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-07
+
+### Fixed
+
+- With Filament 5.12.5, turning the split view on or off with `toggleable()` and `listColumns()` no longer carries the columns you chose on one side over to the other. The split list and the full-width list remember their columns apart again.
+- `php artisan warp:doctor` no longer repeats a table's "rows without a tenant" line once for every database on the same MySQL or PostgreSQL server that has a table with the same name (Laravel 12 and later). It now counts only the database the app uses, so the numbers are right too.
+
 ## [1.3.0] - 2026-12-05
 
 ### Added
